@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grow-Schools — Institutional Workspace</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-bg"></div>
+  <div class="ambient-grid"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" id="brandMark">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3L1 8.5L12 14L20 10V17H22V8.5L12 3ZM5 13.18V17.18L12 21L19 17.18V13.18L12 16.68L5 13.18Z" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-eyebrow">Grow-Schools</div>
+        <div class="brand-title" id="headerTitle">Grow-Schools OS</div>
+        <div class="brand-sub" id="headerSub">Unified Institutional Control &amp; Academic Network</div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" class="ghost" onclick="toggleGuide(true)">System Guide</button>
+      <button type="button" id="logoutBtn" class="ghost hidden" onclick="logout()">Sign Out</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- LOGIN -->
+    <section id="authView" class="auth-shell reveal">
+      <div class="card">
+        <div class="card-head">
+          <span class="badge">Grow-Schools Portal</span>
+          <span class="pill-note">Zero Student Self-Signup</span>
+        </div>
+        <h2>Sign In</h2>
+        <p class="muted">Enter your institutional credentials. Platform administrators provision schools; teachers manage students and academics; students view assigned records.</p>
+
+        <div class="field-stack">
+          <label class="field-label" for="schoolCodeInput">School Code (Teachers &amp; Students)</label>
+          <input id="schoolCodeInput" placeholder="Leave blank for Platform Admin" autocomplete="organization" />
+        </div>
+
+        <div class="field-stack">
+          <label class="field-label" for="loginEmail">Email or ID</label>
+          <input id="loginEmail" placeholder="name@institution.edu" autocomplete="username" />
+        </div>
+
+        <div class="field-stack">
+          <label class="field-label" for="loginPass">Password</label>
+          <div class="password-box">
+            <input id="loginPass" type="password" placeholder="Enter password" autocomplete="current-password" />
+            <button type="button" class="eye-btn" data-target="loginPass" aria-label="Show password" aria-pressed="false"></button>
+          </div>
+        </div>
+
+        <button type="button" class="primary-btn full-btn" onclick="login()">Continue to Grow-Schools</button>
+      </div>
+    </section>
+
+    <!-- WORKSPACE -->
+    <section id="appView" class="hidden reveal">
+      <div class="stats">
+        <div class="stat"><strong id="statRole">-</strong><span>Access Tier</span></div>
+        <div class="stat"><strong id="statSchools">0</strong><span>Schools</span></div>
+        <div class="stat"><strong id="statStudents">0</strong><span>Students</span></div>
+        <div class="stat"><strong id="statPosts">0</strong><span>Academic Items</span></div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button type="button" id="tabPlatformBtn" class="hidden" onclick="switchTab('platformTab')">Schools &amp; Provisioning</button>
+        <button type="button" id="tabAcademicsBtn" onclick="switchTab('academicsTab')">Syllabus, Notes &amp; Notices</button>
+        <button type="button" id="tabAttendanceBtn" onclick="switchTab('attendanceTab')">Attendance</button>
+        <button type="button" id="tabStudentsBtn" class="hidden" onclick="switchTab('studentsTab')">Students &amp; Branding</button>
+      </div>
+
+      <!-- PLATFORM ADMIN -->
+      <div id="platformTab" class="card hidden">
+        <h2>Register New School</h2>
+        <p class="muted">Create an isolated school workspace with custom identity, accent theme, and initial staff credentials.</p>
+
+        <div class="field-grid">
+          <input id="newSchoolCode" placeholder="School Code (e.g. GS-104)" />
+          <input id="newSchoolName" placeholder="School Name" />
+          <input id="newSchoolColor" type="color" value="#16a34a" title="Accent Color" />
+        </div>
+        <div class="field-grid">
+          <input id="newSchoolLogo" placeholder="Logo Image URL (optional)" />
+          <input id="newSchoolDesc" placeholder="School Description" />
+        </div>
+        <div class="field-grid">
+          <input id="newSchoolAdminName" placeholder="Principal / Lead Teacher Name" />
+          <input id="newSchoolAdminEmail" placeholder="Lead Staff Login Email" />
+          <div class="password-box">
+            <input id="newSchoolAdminPass" type="password" placeholder="Initial Password" />
+            <button type="button" class="eye-btn" data-target="newSchoolAdminPass" aria-label="Show password" aria-pressed="false"></button>
+          </div>
+        </div>
+        <button type="button" class="primary-btn" onclick="addSchool()">Create School Workspace</button>
+
+        <div class="divider"></div>
+        <h3>Active Schools</h3>
+        <div id="schoolsList"></div>
+      </div>
+
+      <!-- ACADEMICS -->
+      <div id="academicsTab" class="card">
+        <h3>Syllabus, Notes &amp; Announcements</h3>
+        <div id="teacherPostBox" class="hidden">
+          <div class="field-grid">
+            <select id="postType">
+              <option value="Announcement">Announcement</option>
+              <option value="Syllabus">Syllabus</option>
+              <option value="Notes">Notes</option>
+            </select>
+            <input id="postTitle" placeholder="Title" />
+          </div>
+          <div class="field-stack">
+            <textarea id="postBody" rows="3" placeholder="Publish syllabus updates, study notes, or links..."></textarea>
+          </div>
+          <button type="button" class="primary-btn" onclick="addPost()">Publish Update</button>
+          <div class="divider"></div>
+        </div>
+        <div id="postsList"></div>
+      </div>
+
+      <!-- ATTENDANCE -->
+      <div id="attendanceTab" class="card hidden">
+        <div class="section-toolbar">
+          <h3>Attendance Register</h3>
+          <div class="toolbar-actions">
+            <input type="date" id="attDate" onchange="renderAttendance()" class="compact-input" />
+            <button type="button" id="saveAttBtn" class="primary-btn hidden" onclick="saveAttendance()">Save Register</button>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Student</th><th>Roll No</th><th>Status</th></tr></thead>
+          <tbody id="attendanceBody"></tbody>
+        </table>
+      </div>
+
+      <!-- STUDENTS & SCHOOL BRANDING -->
+      <div id="studentsTab" class="card hidden">
+        <h3>Enroll Student Account</h3>
+        <p class="muted">Students cannot sign up on their own. Issue credentials directly after enrollment.</p>
+        <div class="field-grid">
+          <input id="stuName" placeholder="Student Full Name" />
+          <input id="stuRoll" placeholder="Roll Number" />
+          <input id="stuEmail" placeholder="Student Email" />
+          <div class="password-box">
+            <input id="stuPass" type="password" placeholder="Student Password" />
+            <button type="button" class="eye-btn" data-target="stuPass" aria-label="Show password" aria-pressed="false"></button>
+          </div>
+        </div>
+        <button type="button" class="primary-btn" onclick="createStudent()">Create Student Account</button>
+        <ul id="studentList" class="student-list"></ul>
+
+        <div class="divider"></div>
+        <h3>School Identity &amp; Theme</h3>
+        <div class="field-grid">
+          <input id="brandName" placeholder="School Name" />
+          <input id="brandLogo" placeholder="Logo Image URL" />
+          <input id="brandColor" type="color" value="#16a34a" />
+        </div>
+        <div class="field-stack">
+          <input id="brandDesc" placeholder="School Description" />
+        </div>
+        <button type="button" class="ghost" onclick="saveBranding()">Update School Identity</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- EDUCATIONAL SYSTEM GUIDE DRAWER -->
+  <aside id="guideDrawer" class="drawer hidden" aria-label="Grow-Schools System Guide">
+    <div class="drawer-backdrop" onclick="toggleGuide(false)"></div>
+    <div class="drawer-panel">
+      <div class="drawer-top">
+        <div>
+          <span class="badge">Interactive Blueprint</span>
+          <h3 style="margin-top:8px;">How Grow-Schools Works</h3>
+        </div>
+        <button type="button" class="ghost" onclick="toggleGuide(false)">Close</button>
+      </div>
+
+      <div id="guideTour" class="tour-card"></div>
+
+      <h4>Role Permissions Matrix</h4>
+      <div id="guideRoles"></div>
+
+      <h4>Production Upgrade Checklist</h4>
+      <ul id="guideChecklist" class="checklist"></ul>
+    </div>
+  </aside>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="guide.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
